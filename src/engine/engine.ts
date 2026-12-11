@@ -7,6 +7,7 @@ import { decideRehearsal, type RehearsalCommand } from './rehearsal.ts'
 import { decideTeams, evolveTeams, type TeamCommand, type TeamEvent } from './teams.ts'
 import { decideClock, evolveClock, type ClockCommand, type ClockEvent } from './clock.ts'
 import { decidePalets, evolvePalets, type PaletsCommand, type PaletsEvent } from './palets.ts'
+import { decideCostume, evolveCostume, type CostumeCommand, type CostumeEvent } from './costume.ts'
 import { decidePrizes, evolvePrizes, type PrizeCommand, type PrizeEvent } from './prizes.ts'
 import { decideTv, evolveTv, type TvCommand, type TvEvent } from './tv.ts'
 import { initialState, type EditionState } from './state.ts'
@@ -22,8 +23,8 @@ import { refuse, type Ctx, type Decision } from './types.ts'
  *   4. sa tranche d'état dans `state.ts`, ses vues dans `views.ts`, ses
  *      libellés de journal dans `describe.ts`.
  */
-export type Command = EditionCommand | TeamCommand | CheckInCommand | PoolCommand | ForfeitCommand | BracketCommand | TvCommand | RehearsalCommand | ClockCommand | PrizeCommand | PaletsCommand
-export type Event = EditionEvent | TeamEvent | CheckInEvent | PoolEvent | ForfeitEvent | BracketEvent | TvEvent | ClockEvent | PrizeEvent | PaletsEvent
+export type Command = EditionCommand | TeamCommand | CheckInCommand | PoolCommand | ForfeitCommand | BracketCommand | TvCommand | RehearsalCommand | ClockCommand | PrizeCommand | PaletsCommand | CostumeCommand
+export type Event = EditionEvent | TeamEvent | CheckInEvent | PoolEvent | ForfeitEvent | BracketEvent | TvEvent | ClockEvent | PrizeEvent | PaletsEvent | CostumeEvent
 
 export type CommandType = Command['type']
 export type EventType = Event['type']
@@ -71,6 +72,12 @@ export function decide(state: EditionState, command: Command, ctx: Ctx): Decisio
     case 'returnPalets':
     case 'cancelPaletsReturn':
       return decidePalets(state, command, ctx)
+    case 'setCostume':
+    case 'openCostumeVote':
+    case 'closeCostumeVote':
+    case 'revealCostumeVote':
+    case 'castCostumeVote':
+      return decideCostume(state, command, ctx)
     case 'generateFakeTeams':
     case 'fillRandomScores':
       // Produit des événements ordinaires : rien à ajouter dans `evolve`.
@@ -127,6 +134,12 @@ export function evolve(state: EditionState, event: Event): EditionState {
     case 'paletsReturned':
     case 'paletsReturnCancelled':
       return evolvePalets(state, event)
+    case 'costumeSet':
+    case 'costumeVoteOpened':
+    case 'costumeVoteClosed':
+    case 'costumeVoteRevealed':
+    case 'costumeVoteCast':
+      return evolveCostume(state, event)
     default: {
       const unknown: never = event
       throw new Error(`Événement inconnu : ${(unknown as { type: string }).type}`)

@@ -6,6 +6,7 @@ import { PublicHeader } from '../components/Brand.tsx'
 import { formatDate, formatPrice, formatTime, phoneHref } from '../format.ts'
 import { useEditionView } from '../live.ts'
 import { Link } from '../router.tsx'
+import { CostumeVote } from './CostumeVote.tsx'
 import { MyTeam, useChosenTeam } from './MyTeam.tsx'
 import { FinalRankingCard, LiveBracketMatches, PublicBrackets, Winners } from './PublicResults.tsx'
 import { CurrentMatches, PoolStandings } from './PoolSections.tsx'
@@ -48,10 +49,10 @@ export function PublicEdition({ id, k }: { id: string; k?: string | null }) {
     )
   }
   if (!view) return <PublicShell><p className="muted center">Chargement…</p></PublicShell>
-  return <EditionPage view={view} offline={status === 'offline'} />
+  return <EditionPage view={view} k={k} offline={status === 'offline'} />
 }
 
-function EditionPage({ view, offline }: { view: PublicView; offline: boolean }) {
+function EditionPage({ view, k, offline }: { view: PublicView; k?: string | null; offline: boolean }) {
   const [teamId, choose] = useChosenTeam(view.id)
   // Pendant le tournoi, bandeau réduit : « mon équipe » doit être visible sans défiler.
   return (
@@ -59,6 +60,7 @@ function EditionPage({ view, offline }: { view: PublicView; offline: boolean }) 
       {view.isTest && <p className="test-banner">Édition de test : visible seulement avec ce lien</p>}
       {offline && <p className="offline-banner">Connexion perdue, reconnexion…</p>}
       {view.clock && view.phase !== 'after' && <ClockDisplay clock={view.clock} className="clock-phone" />}
+      <CostumeVote view={view} k={k} />
       {view.phase === 'before' ? (
         <>
           <EditionInfo view={view} />

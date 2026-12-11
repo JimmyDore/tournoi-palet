@@ -16,6 +16,8 @@ export const TV_VIEWS = [
   { key: 'bracket-C', label: BRACKET_NAMES.C },
   { key: 'bracket-CC', label: BRACKET_NAMES.CC },
   { key: 'ranking', label: 'Classement final' },
+  { key: 'costume-vote', label: 'Vote des déguisements' },
+  { key: 'costume-podium', label: 'Meilleur déguisement' },
 ] as const
 
 export type TvScreen = (typeof TV_VIEWS)[number]['key']
@@ -40,7 +42,13 @@ export function tvRotation(view: PublicView): TvScreen[] {
   return kept.length > 0 ? kept : screens
 }
 
+/** Vote des déguisements : l'appel au vote en tête tant qu'il est ouvert, puis le podium une fois révélé. */
 function momentScreens(view: PublicView): TvScreen[] {
+  const costume: TvScreen[] = view.costumeVote.status === 'open' ? ['costume-vote'] : view.costumeVote.status === 'revealed' ? ['costume-podium'] : []
+  return [...costume, ...tournamentScreens(view)]
+}
+
+function tournamentScreens(view: PublicView): TvScreen[] {
   if (view.pool.rounds.length === 0) return []
   const { brackets } = view
   if (!brackets.generated) return ['matches', 'standings']

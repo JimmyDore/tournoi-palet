@@ -47,11 +47,12 @@ export class Hub {
     }
   }
 
-  broadcast(editionId: string, state: EditionState): void {
+  /** `adminOnly` : la vue publique n'a pas changé, inutile de la renvoyer aux téléphones. */
+  broadcast(editionId: string, state: EditionState, { adminOnly = false } = {}): void {
     let publicMessage: string | undefined
     let adminMessage: string | undefined
     for (const [socket, sub] of this.subscriptions) {
-      if (sub.editionId !== editionId) continue
+      if (sub.editionId !== editionId || (adminOnly && !sub.admin)) continue
       const lost = sub.check(state)
       if (lost) {
         this.subscriptions.delete(socket)

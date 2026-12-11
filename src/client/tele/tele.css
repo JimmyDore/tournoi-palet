@@ -239,6 +239,102 @@
   color: var(--petrole-clair);
 }
 
+/* Vote des déguisements */
+
+.tv-costume-call {
+  margin: 0 0 3vh;
+  font-size: 3.4vh;
+  color: var(--petrole-clair);
+}
+
+.tv-costumes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6vh 1.6vw;
+}
+
+.tv-costumes li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vh;
+  min-width: 0;
+  padding: 1.4vh 1.6vw;
+  background: var(--petrole);
+  border-left: 0.6vh solid var(--or);
+  border-radius: 1.2vh;
+}
+
+.tv-costume-name,
+.tv-costume-team,
+.tv-podium-costume {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tv-costume-name {
+  font-size: 4vh;
+  font-weight: 800;
+}
+
+.tv-costume-team {
+  font-size: 2.8vh;
+  color: var(--petrole-clair);
+}
+
+.tv-podium {
+  margin: auto 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+}
+
+.tv-podium li {
+  display: grid;
+  grid-template-columns: 14vh 1fr auto;
+  align-items: center;
+  gap: 2vw;
+  padding: 2vh 2vw;
+  background: var(--petrole);
+  border: 0.5vh solid transparent;
+  border-radius: 1.6vh;
+  font-size: 4.4vh;
+}
+
+.tv-podium li.tv-podium-1 {
+  border-color: var(--or);
+  font-size: 6vh;
+}
+
+.tv-podium-rank {
+  font-weight: 900;
+  color: var(--or);
+}
+
+.tv-podium-costume {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 800;
+}
+
+.tv-podium-costume small {
+  font-size: 0.55em;
+  font-weight: 600;
+  color: var(--petrole-clair);
+}
+
+.tv-podium-votes {
+  font-size: 0.7em;
+  font-weight: 700;
+  color: var(--petrole-clair);
+}
+
 /* Accueil (avant le tirage) */
 
 .tv-welcome {

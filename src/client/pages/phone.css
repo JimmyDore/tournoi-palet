@@ -490,3 +490,114 @@
   letter-spacing: 0.04em;
   color: var(--gris);
 }
+
+/* Vote du meilleur déguisement */
+
+.costume-vote.open {
+  border-top-color: var(--petrole);
+  box-shadow: 0 0 0 3px var(--or);
+}
+
+.costume-choices {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.costume-choice {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  text-align: left;
+  color: var(--texte);
+  background: var(--petrole-clair);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.costume-choice.chosen {
+  background: var(--or-clair);
+  border-color: var(--or);
+}
+
+.costume-choice:disabled {
+  cursor: wait;
+}
+
+.costume-choice-name {
+  grid-column: 1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.costume-choice-team {
+  grid-column: 1;
+  font-size: 0.85rem;
+  color: var(--gris);
+  overflow-wrap: anywhere;
+}
+
+.costume-choice-mark {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--petrole);
+}
+
+.costume-podium {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.costume-podium li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--petrole-clair);
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+
+.costume-podium li.first {
+  background: var(--or-clair);
+  border-color: var(--or);
+}
+
+.costume-podium-rank {
+  font-weight: 800;
+  color: var(--petrole);
+}
+
+.costume-podium-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.costume-podium-name small {
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.costume-podium-votes {
+  font-size: 0.85rem;
+  color: var(--gris);
+}

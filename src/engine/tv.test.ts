@@ -17,7 +17,7 @@ describe('vue de la télé', () => {
     expect(publicView(t.state).tv.view).toBe('auto')
   })
 
-  it('propose les matchs en cours, le classement des poules, chaque tableau et le classement final', () => {
+  it('propose les matchs en cours, le classement des poules, chaque tableau, le classement final et le vote des déguisements', () => {
     expect(TV_VIEWS.map((v) => v.label)).toEqual([
       'Matchs en cours',
       'Classement des poules',
@@ -26,6 +26,8 @@ describe('vue de la télé', () => {
       'Consolante',
       'Challenge Consolante',
       'Classement final',
+      'Vote des déguisements',
+      'Meilleur déguisement',
     ])
   })
 
@@ -75,6 +77,17 @@ describe('rotation automatique de la télé, selon le moment du tournoi', () => 
 
   it('rien avant le tirage (la télé affiche l’affiche du concours)', () => {
     expect(tvRotation(publicView(checkedIn(4).state))).toEqual([])
+  })
+
+  it('vote des déguisements : l’appel au vote en tête tant qu’il est ouvert, le podium une fois révélé', () => {
+    const t = checkedIn(4).apply({ type: 'setCostume', teamId: 't1', costume: 'Zorro' }).apply({ type: 'openCostumeVote' })
+    expect(tvRotation(publicView(t.state))).toEqual(['costume-vote'])
+    t.apply(draw)
+    expect(tvRotation(publicView(t.state))).toEqual(['costume-vote', 'matches', 'standings'])
+    t.apply({ type: 'closeCostumeVote' })
+    expect(tvRotation(publicView(t.state))).toEqual(['matches', 'standings'])
+    t.apply({ type: 'revealCostumeVote' })
+    expect(tvRotation(publicView(t.state))).toEqual(['costume-podium', 'matches', 'standings'])
   })
 
   it('poules : matchs en cours et classement des poules', () => {

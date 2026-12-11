@@ -1,5 +1,5 @@
 import { getRandomValues } from 'node:crypto'
-import type { Command, Ctx, EditionInfo, EditionSettings, EditionState, Rng } from '../engine/index.ts'
+import { isBallot, type Command, type Ctx, type EditionInfo, type EditionSettings, type EditionState, type Rng } from '../engine/index.ts'
 import type { Auth } from './auth.ts'
 import type { Backups } from './backups.ts'
 import type { Applied, EditionStore } from './editions.ts'
@@ -27,7 +27,8 @@ export interface ServerContext {
 export function createServerContext(store: EditionStore, hub: Hub, auth: Auth, backups?: Backups): ServerContext {
   const after = (result: Applied, before?: EditionState) => {
     if (result.ok && result.events.length > 0) {
-      hub.broadcast(result.editionId, result.state)
+      // Un vote ne change rien de public : seule la console reçoit ses compteurs.
+      hub.broadcast(result.editionId, result.state, { adminOnly: result.events.every(isBallot) })
       backups?.afterCommand(result.editionId, before, result.state)
     }
     return result

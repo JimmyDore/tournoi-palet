@@ -718,6 +718,44 @@ a {
   gap: 0.4rem;
 }
 
+.costume-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.costume-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--petrole);
+}
+
+.costume-input {
+  min-width: 14rem;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  border: 1px solid var(--bord);
+  border-radius: 6px;
+}
+
+.costume-results {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.costume-results th,
+.costume-results td {
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--bord);
+}
+
+.costume-results .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .checkin-box.palets-box {
   min-width: 0;
   font-weight: 500;

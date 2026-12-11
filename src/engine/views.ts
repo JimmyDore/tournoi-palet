@@ -2,6 +2,7 @@ import type { ClockState } from './clock.ts'
 import type { EditionSettings } from './settings.ts'
 import { bracketsView, type BracketsView } from './brackets.ts'
 import { participants } from './checkin.ts'
+import { adminCostumeVote, publicCostumeVote, type AdminCostumeVote, type PublicCostumeVote } from './costume.ts'
 import { milestones } from './milestones.ts'
 import { paletsView, type PaletsView } from './palets.ts'
 import { poolLockProblem, poolView, type PoolStanding, type PoolView } from './pool.ts'
@@ -64,6 +65,8 @@ export interface PublicView {
   tv: TvState
   /** Chrono (heures du serveur) : chaque écran calcule le temps restant avec `clockReading`. */
   clock: ClockState | null
+  /** Vote du meilleur déguisement : liste des candidates, podium une fois révélé (jamais les compteurs avant). */
+  costumeVote: PublicCostumeVote
 }
 
 /** Inscrits et liste d'attente, dans l'ordre d'inscription. */
@@ -103,6 +106,7 @@ export function publicView(state: EditionState): PublicView {
     ranking,
     tv: state.tv,
     clock: state.clock,
+    costumeVote: publicCostumeVote(state),
   }
 }
 
@@ -122,6 +126,8 @@ export interface AdminTeam extends Omit<TeamFields, 'name'> {
   paletsLentAt: number | null
   /** Palets rendus (heure du rendu), sinon `null`. */
   paletsReturnedAt: number | null
+  /** Nom du déguisement (vide : pas candidate au vote). */
+  costume: string
   /** Alertes non bloquantes (ex. deux licenciés). */
   warnings: string[]
   /** Peut encore être désinscrite (pas tirée en poule). */
@@ -150,6 +156,8 @@ export interface AdminView {
   prizes: PrizesView
   /** Caution des palets : jeux prêtés, rendus, à rendre. */
   palets: PaletsView
+  /** Vote du meilleur déguisement, compteurs compris. */
+  costumeVote: AdminCostumeVote
   tv: TvState
   clock: ClockState | null
 }
@@ -169,6 +177,7 @@ export function adminView(state: EditionState): AdminView {
       waitlistPosition: status === 'waitlist' ? waitlist.findIndex((w) => w.id === team.id) + 1 : null,
       paletsLentAt: state.palets[team.id]?.lentAt ?? null,
       paletsReturnedAt: state.palets[team.id]?.returnedAt ?? null,
+      costume: state.costume.costumes[team.id] ?? '',
       warnings: teamWarnings(team),
       canWithdraw: poolLockProblem(state, { type: 'withdrawTeam', teamId: team.id }) === null,
     }
@@ -189,6 +198,7 @@ export function adminView(state: EditionState): AdminView {
     ranking,
     prizes: prizesView(state),
     palets: paletsView(state),
+    costumeVote: adminCostumeVote(state),
     tv: state.tv,
     clock: state.clock,
   }

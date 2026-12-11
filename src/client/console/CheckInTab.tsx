@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import type { AdminTeam } from '../../engine/index.ts'
+import { COSTUME_MAX_LENGTH, type AdminTeam } from '../../engine/index.ts'
 import { sendCommand } from '../api.ts'
 import { useRefusal } from './useRefusal.ts'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
@@ -29,7 +29,8 @@ const hourFormat = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '
 /**
  * Onglet « Pointage » du jour J : une équipe passe à la table, on la cherche
  * et on coche « arrivée » (le paiement passe par HelloAsso). Une seconde case
- * note les palets prêtés contre caution, rendus en fin de journée.
+ * note les palets prêtés contre caution, rendus en fin de journée. Le nom
+ * du déguisement rend l'équipe candidate au vote (onglet Déguisements).
  */
 export function CheckInTab({ view }: TabProps) {
   const [query, setQuery] = useState('')
@@ -38,6 +39,7 @@ export function CheckInTab({ view }: TabProps) {
   const [message, setMessage] = useState<string | null>(null)
   const [replacing, setReplacing] = useState<AdminTeam | null>(null)
   const [showOut, setShowOut] = useState(false)
+  const [undressing, setUndressing] = useState<{ team: AdminTeam; votes: number } | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => searchRef.current?.focus(), [])
@@ -49,6 +51,30 @@ export function CheckInTab({ view }: TabProps) {
   const waitlist = view.teams.filter((t) => t.status === 'waitlist')
   const results = query.trim() ? view.teams.filter((t) => matches(t, query)) : []
   const paletsOut = view.teams.filter((t) => t.paletsLentAt !== null && t.paletsReturnedAt === null)
+  const dressed = view.teams.filter((t) => t.costume).length
+  const votesOf = (teamId: string) => view.costumeVote.results.find((r) => r.team.id === teamId)?.votes ?? 0
+  const costumeLocked = view.costumeVote.status === 'revealed'
+
+  /** `true` si le nom est enregistré (l'éditeur se referme). */
+  const setCostume = async (team: AdminTeam, costume: string, confirmed = false): Promise<boolean> => {
+    const votes = votesOf(team.id)
+    if (!costume.trim() && votes > 0 && !confirmed) {
+      setUndressing({ team, votes })
+      return false
+    }
+    setBusy(team.id)
+    const result = await sendCommand(view.id, { type: 'setCostume', teamId: team.id, costume })
+    setBusy(null)
+    if (!result.ok) {
+      setMessage(null)
+      setRefusal(result.reason)
+      return false
+    }
+    setRefusal(null)
+    const saved = result.view.teams.find((t) => t.id === team.id)?.costume ?? ''
+    setMessage(saved ? `Déguisement de « ${team.name} » : ${saved}.` : `« ${team.name} » n’est plus dans le vote des déguisements.`)
+    return true
+  }
 
   const toggle = async (team: AdminTeam) => {
     setBusy(team.id)
@@ -126,6 +152,7 @@ export function CheckInTab({ view }: TabProps) {
       busy={busy === team.id}
       onToggle={toggle}
       onPalets={palets}
+      onCostume={costumeLocked ? undefined : setCostume}
       onReplace={waitlist.length > 0 ? setReplacing : undefined}
     />
   )
@@ -139,6 +166,10 @@ export function CheckInTab({ view }: TabProps) {
             {checkedIn.length} / {registered.length}
           </strong>{' '}
           pointées · {missing.length} {missing.length > 1 ? 'manquantes' : 'manquante'}
+          <span className="muted">
+            {' '}
+            · {dressed} {dressed > 1 ? 'équipes déguisées' : 'équipe déguisée'}
+          </span>
         </p>
         <label className="field">
           <span>Rechercher une équipe ou un joueur</span>
@@ -228,6 +259,24 @@ export function CheckInTab({ view }: TabProps) {
         </section>
       )}
 
+      {undressing && (
+        <ConfirmDialog
+          title={`Retirer « ${undressing.team.name} » du vote ?`}
+          confirmLabel="Oui, retirer"
+          danger
+          onConfirm={() => {
+            const { team } = undressing
+            setUndressing(null)
+            void setCostume(team, '', true)
+          }}
+          onCancel={() => setUndressing(null)}
+        >
+          <p>
+            {undressing.votes > 1 ? `Ses ${undressing.votes} votes seront perdus` : 'Son vote sera perdu'}, même si on lui redonne un déguisement ensuite.
+          </p>
+        </ConfirmDialog>
+      )}
+
       {replacing && waitlist[0] && (
         <ConfirmDialog
           title={`Remplacer « ${replacing.name} » ?`}
@@ -256,6 +305,7 @@ function TeamLabel({ team, showWaitlist = true }: { team: AdminTeam; showWaitlis
         {team.player1} · {team.player2}
       </span>
       {team.phone && <span className="team-extra muted">Tél. {team.phone}</span>}
+      {team.costume && <span className="costume-tag">Déguisement : {team.costume}</span>}
     </div>
   )
 }
@@ -266,6 +316,7 @@ function CheckInRow({
   busy,
   onToggle,
   onPalets,
+  onCostume,
   onReplace,
 }: {
   team: AdminTeam
@@ -273,6 +324,8 @@ function CheckInRow({
   busy: boolean
   onToggle: (team: AdminTeam) => void
   onPalets: (team: AdminTeam, type: PaletsAction) => void
+  /** Absent : déguisements figés (résultat du vote révélé). */
+  onCostume?: (team: AdminTeam, costume: string) => Promise<boolean>
   onReplace?: (team: AdminTeam) => void
 }) {
   const checked = team.checkedInAt !== null
@@ -286,6 +339,7 @@ function CheckInRow({
       <div className="team-actions">
         {checked && <span className="muted small">pointée à {hourFormat.format(team.checkedInAt!)}</span>}
         {team.status === 'registered' && <PaletsControl team={team} deposit={deposit} busy={busy} onPalets={onPalets} />}
+        {team.status === 'registered' && <CostumeControl team={team} busy={busy} onCostume={onCostume} />}
         {!checked && team.status === 'registered' && onReplace && (
           <button type="button" className="btn btn-small btn-danger-outline" onClick={() => onReplace(team)} aria-label={`${team.name} absente : remplacer`}>
             Absente : remplacer
@@ -293,6 +347,51 @@ function CheckInRow({
         )}
       </div>
     </li>
+  )
+}
+
+/** Nom du déguisement : le saisir rend l'équipe candidate au vote, le vider l'en retire. */
+function CostumeControl({ team, busy, onCostume }: { team: AdminTeam; busy: boolean; onCostume?: (team: AdminTeam, costume: string) => Promise<boolean> }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  if (draft === null) {
+    if (!onCostume) return null
+    return (
+      <span className="costume-control">
+        <button type="button" className="btn btn-small" disabled={busy} onClick={() => setDraft(team.costume)} aria-label={`${team.name} : ${team.costume ? 'modifier le déguisement' : 'ajouter un déguisement'}`}>
+          {team.costume ? 'Modifier le déguisement' : 'Déguisement'}
+        </button>
+      </span>
+    )
+  }
+  const save = async () => {
+    if (await onCostume!(team, draft)) setDraft(null)
+  }
+  return (
+    <form
+      className="costume-control"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void save()
+      }}
+    >
+      <input
+        type="text"
+        className="costume-input"
+        value={draft}
+        maxLength={COSTUME_MAX_LENGTH}
+        placeholder="Nom du déguisement (vide : pas déguisée)"
+        aria-label={`${team.name} : nom du déguisement`}
+        autoFocus
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => e.key === 'Escape' && setDraft(null)}
+      />
+      <button type="submit" className="btn btn-small btn-primary" disabled={busy}>
+        OK
+      </button>
+      <button type="button" className="btn btn-small" onClick={() => setDraft(null)}>
+        Annuler
+      </button>
+    </form>
   )
 }
 

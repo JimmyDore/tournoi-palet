@@ -77,3 +77,40 @@ Encore à faire trancher par Jean : une équipe forfait en poule va-t-elle en ta
 ### Caution des palets (grilling du 2026-10-25)
 
 Une caution de 2 € par équipe, facultative. Le prêt se coche dans l'onglet Pointage, indépendamment du pointage. En fin de journée, un filtre « Palets à rendre », un bouton « Rendu » annulable et un compteur prêtés / rendus / à rendre. Console seulement. Un jeu jamais rendu reste « non rendu ». Journal et export. Ticket 19.
+
+### Vote du meilleur déguisement (grilling du 2026-12-10)
+
+Vote public validé (demande des potes de Jimmy, qui remplace la décision 11 « les organisateurs votent »). Décidé :
+
+- On vote pour le déguisement d'une **équipe**.
+- Le vote se fait dans `/e/:id` (la page du QR code télé), avec un bandeau tant que le vote est ouvert.
+- Un vote par navigateur, grâce à un jeton dans le navigateur (localStorage). Une navigation privée permet de revoter : on l'accepte. Pas de limite par IP, tout le monde partage le même réseau.
+- On peut changer son vote tant que le vote est ouvert : seul le dernier choix compte.
+- Les organisateurs ouvrent et ferment le vote dans la console.
+- Les résultats sont cachés au public pendant le vote, visibles en direct dans la console.
+- Après la fermeture, un bouton « Révéler » affiche le podium sur la télé (écran « Meilleur déguisement ») et sur `/e/:id`.
+- En cas d'égalité, on affiche les ex-aequo et les organisateurs tranchent de vive voix.
+- L'ouverture, la fermeture et la révélation apparaissent dans le journal, mais pas chaque vote.
+
+En attente de Jean, ne rien coder avant ses réponses :
+
+1. **Qui vote ?** Tout le monde via le QR code de la télé (recommandé) / seulement les joueurs / seulement les organisateurs.
+2. **Quand le vote est-il ouvert ?** De la fin du pointage jusqu'à avant la finale / pendant la pause du midi / toute la journée. Dans tous les cas, ouverture et fermeture à la main dans la console.
+3. **Comment reconnaître les équipes ?** Photo prise au pointage (recommandé, mais il faut stocker des fichiers) / nom de l'équipe seulement / numéro affiché sur les joueurs.
+4. **Quelles équipes sont candidates ?** Seulement celles cochées « déguisée » au pointage (recommandé) / toutes les équipes.
+
+Réponses de Jean et Tristan (2026-12-10) :
+
+1. **Qui vote ?** Tout le monde, organisateurs et public.
+2. **Quand ?** Ouvert et fermé à la main quand on veut ; Tristan propose pendant l'entracte.
+3. **Comment reconnaître les équipes ?** Par le **nom du déguisement** (pas de photo, « ça doit être plus simple »), saisi dans l'appli en début d'après-midi.
+4. **Candidates ?** Seulement les équipes qui le veulent.
+
+Arbitrages de Jimmy après ces réponses (2026-12-11) :
+
+- Une équipe est candidate dès qu'elle a un **nom de déguisement** (pas de case à cocher). Le champ se modifie à tout moment dans l'onglet Pointage, avec un compteur « N équipes déguisées ».
+- La liste du vote affiche le nom du déguisement en gros et le nom de l'équipe dessous, triés par ordre alphabétique des déguisements.
+- Pendant le vote, la télé affiche dans sa rotation un écran « Votez pour le meilleur déguisement » (QR code et liste des candidats, sans compteurs).
+- Le vote peut être fermé puis rouvert (votes conservés), et les déguisements modifiés pendant le vote : un renommage garde les votes, retirer le nom fait perdre les votes de l'équipe (avertissement dans la console). Après la révélation, tout est figé.
+
+Ticket 20.

@@ -1,6 +1,7 @@
 import { initialBrackets, type BracketsState } from './brackets.ts'
 import type { EditionSettings } from './settings.ts'
 import type { ClockState } from './clock.ts'
+import { initialCostume, type CostumeState } from './costume.ts'
 import type { Forfeit } from './forfeit.ts'
 import type { PaletsState } from './palets.ts'
 import type { PoolState } from './pool.ts'
@@ -52,10 +53,12 @@ export interface EditionState {
   prizes: PrizeRange[]
   /** Palets prêtés contre caution, par id d'équipe (console seulement). */
   palets: PaletsState
+  /** Vote du meilleur déguisement : déguisements, état du vote, votes par navigateur. */
+  costume: CostumeState
 }
 
 export function initialState(): EditionState {
-  return { edition: null, teams: [], nextTeamNumber: 1, pool: { rounds: [], scores: {}, finishOrder: [] }, forfeits: {}, brackets: initialBrackets(), tv: initialTv(), clock: null, prizes: [], palets: {} }
+  return { edition: null, teams: [], nextTeamNumber: 1, pool: { rounds: [], scores: {}, finishOrder: [] }, forfeits: {}, brackets: initialBrackets(), tv: initialTv(), clock: null, prizes: [], palets: {}, costume: initialCostume() }
 }
 
 /** Pour les vues et les commandes qui exigent une édition créée. */

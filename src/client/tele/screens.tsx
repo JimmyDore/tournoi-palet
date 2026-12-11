@@ -8,6 +8,7 @@ import {
   type BracketMatchView,
   type BracketRoundView,
   type BracketView,
+  type CostumeResult,
   type FinalRankingRow,
   type PoolMatchView,
   type PoolStanding,
@@ -126,6 +127,61 @@ export const SCREENS: Record<TvScreen, ScreenDef> = {
       ))
     },
   },
+  'costume-vote': {
+    title: () => 'Votez pour le meilleur déguisement',
+    pages: (view) => {
+      const { status, candidates } = view.costumeVote
+      if (status !== 'open') return [<TvEmpty key="empty" text="Le vote du meilleur déguisement n’est pas ouvert." />]
+      return chunk(candidates, COSTUMES_PER_PAGE).map((page, i) => (
+        <div key={i} className="tv-page">
+          <p className="tv-costume-call">Scannez le QR code avec votre téléphone : un vote par téléphone, modifiable jusqu’à la fermeture.</p>
+          <ul className="tv-costumes">
+            {page.map((c) => (
+              <li key={c.team.id}>
+                <span className="tv-costume-name">{c.costume}</span>
+                <span className="tv-costume-team">{c.team.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    },
+  },
+  'costume-podium': {
+    title: () => 'Meilleur déguisement',
+    pages: (view) => {
+      const { status, podium } = view.costumeVote
+      if (status !== 'revealed') return [<TvEmpty key="empty" text="Le résultat du vote sera affiché ici une fois révélé." />]
+      if (podium.length === 0) return [<TvEmpty key="empty" text="Aucun vote pour les déguisements." />]
+      return [
+        <div key="podium" className="tv-page">
+          <TvCostumePodium rows={podium} />
+        </div>,
+      ]
+    },
+  },
+}
+
+/** 2 colonnes de 7 déguisements. */
+const COSTUMES_PER_PAGE = 14
+
+function TvCostumePodium({ rows }: { rows: CostumeResult[] }) {
+  return (
+    <ol className="tv-podium">
+      {rows.map((r) => (
+        <li key={r.team.id} className={`tv-podium-${r.rank}`}>
+          <span className="tv-podium-rank">{r.rank === 1 ? '1er' : `${r.rank}e`}</span>
+          <span className="tv-podium-costume">
+            {r.costume}
+            <small>{r.team.name}</small>
+          </span>
+          <span className="tv-podium-votes">
+            {r.votes} vote{r.votes > 1 ? 's' : ''}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 export interface Slide {

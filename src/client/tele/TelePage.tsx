@@ -104,7 +104,9 @@ function TeleScreen({ view, k, offline }: { view: PublicView; k?: string | null;
         <div className="tv-clock-slot">{view.clock && !done && <ClockDisplay clock={view.clock} className="clock-tv" />}</div>
         <div className="tv-qr-block">
           <QrCode url={url} className="tv-qr" />
-          <p className="tv-qr-caption">Suivez le tournoi et votre équipe sur votre téléphone</p>
+          <p className="tv-qr-caption">
+            {view.costumeVote.status === 'open' ? 'Votez pour le meilleur déguisement sur votre téléphone' : 'Suivez le tournoi et votre équipe sur votre téléphone'}
+          </p>
         </div>
         {offline && <p className="tv-offline">Connexion perdue, reconnexion…</p>}
         {view.isTest && <p className="tv-test">Édition de test</p>}

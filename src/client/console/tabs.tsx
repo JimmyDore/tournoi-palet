@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { AdminView } from '../../engine/index.ts'
 import { BracketsTab } from './BracketsTab.tsx'
 import { CheckInTab } from './CheckInTab.tsx'
+import { CostumeTab } from './CostumeTab.tsx'
 import { JournalTab } from './JournalTab.tsx'
 import { LinksTab } from './LinksTab.tsx'
 import { PoolsTab } from './PoolsTab.tsx'
@@ -26,6 +27,7 @@ export const EDITION_TABS: { key: string; label: string; Component: ComponentTyp
   { key: 'poules', label: 'Poules', Component: PoolsTab },
   { key: 'tableaux', label: 'Tableaux', Component: BracketsTab },
   { key: 'classement', label: 'Classement', Component: RankingTab },
+  { key: 'deguisements', label: 'Déguisements', Component: CostumeTab },
   { key: 'tele', label: 'Télé', Component: TvTab },
   { key: 'liens', label: 'Liens publics', Component: LinksTab },
   { key: 'journal', label: 'Journal', Component: JournalTab },

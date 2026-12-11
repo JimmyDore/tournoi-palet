@@ -15,3 +15,9 @@
 ## Avancement (2026-10-25)
 
 Réponses consignées dans `docs/grilling.md`. Restent : Q7 (1er tour) et le vote déguisements, en attente de Jean ; le forfait en poule ; le ticket caution, après grilling.
+
+## Vote déguisements (2026-12-10)
+
+Vote public validé et cadré avec Jimmy : voir la section « Vote du meilleur déguisement » de `docs/grilling.md`. Quatre questions envoyées à Jean (qui vote, quand, comment reconnaître les équipes, quelles équipes sont candidates). Ne rien coder avant ses réponses, puis en faire un ticket.
+
+Réponses de Jean et Tristan reçues le 10/12, arbitrées avec Jimmy le 11/12 : ticket 20.

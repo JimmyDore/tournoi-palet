@@ -4,6 +4,7 @@ import { poolView } from './pool.ts'
 import { SETTING_KEYS, SETTING_LABELS, formatSetting, type EditionSettings } from './settings.ts'
 import type { EditionState } from './state.ts'
 import { clockLabel } from './clock.ts'
+import { adminCostumeVote } from './costume.ts'
 import { tvViewLabel } from './tv.ts'
 import { formatRange, type PrizeRange } from './prizes.ts'
 import { TEAM_FIELD_KEYS, TEAM_FIELD_LABELS, teamName, teamStatuses, type TeamFields } from './teams.ts'
@@ -54,6 +55,20 @@ export function describeEvent(before: EditionState, after: EditionState, event: 
       return { label: `Palets rendus par « ${nameIn(before, event.teamId)} » (caution de ${depositOf(before)} remboursée)` }
     case 'paletsReturnCancelled':
       return { label: `Rendu des palets de « ${nameIn(before, event.teamId)} » annulé` }
+    case 'costumeSet': {
+      const previous = before.costume.costumes[event.teamId] ?? ''
+      const name = nameIn(before, event.teamId)
+      if (!event.costume) return { label: `« ${name} » retirée du vote des déguisements`, before: previous }
+      return { label: `Déguisement de « ${name} »`, ...(previous ? { before: previous } : {}), after: event.costume }
+    }
+    case 'costumeVoteOpened':
+      return { label: before.costume.status === 'closed' ? 'Vote des déguisements rouvert' : 'Vote des déguisements ouvert' }
+    case 'costumeVoteClosed':
+      return { label: `Vote des déguisements fermé (${plural(adminCostumeVote(after).voters, 'vote')})` }
+    case 'costumeVoteRevealed':
+      return { label: 'Résultat du vote des déguisements révélé' }
+    case 'costumeVoteCast':
+      return { label: 'Vote pour un déguisement' }
     case 'teamCheckInUndone':
       return { label: `Pointage de « ${nameIn(before, event.teamId)} » annulé` }
     case 'absentTeamReplaced':
@@ -237,3 +252,5 @@ function moves(before: EditionState, after: EditionState): string {
 }
 
 const depositOf = (state: EditionState) => (state.edition ? formatSetting('deposit', state.edition.settings.deposit) : '?')
+
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`

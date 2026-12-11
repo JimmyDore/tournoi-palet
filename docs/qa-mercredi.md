@@ -12,7 +12,7 @@ Une heure environ. Jean tient la console autant que possible : c'est lui qui s'e
 
 - [ ] **1er tour des tableaux** : têtes de série (1er contre 32e) ou tirage au sort ? *(Réglages, « Premier tour des tableaux ».)*
 - [ ] **Forfait en poule** : l'équipe va-t-elle quand même en tableau ? Aujourd'hui non, elle finit dernière.
-- [ ] **Vote déguisements** : a-t-il eu la réponse ? Sans réponse, rien n'est prévu dans le site.
+- [x] **Vote déguisements** : vote public validé le 10/12 (ticket 20). À tester pendant la répétition : saisir 2 ou 3 déguisements (Pointage), ouvrir le vote (onglet Déguisements), voter depuis deux téléphones, fermer, révéler.
 - [ ] **Lots** : il les saisit dans la vraie édition (Réglages > Lots), maintenant ou plus tard.
 
 ## 2. Répétition complète sur une édition de test (40 min)

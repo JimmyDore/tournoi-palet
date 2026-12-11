@@ -6,6 +6,7 @@ import {
   editionSummary,
   evolve,
   initialState,
+  isBallot,
   newestFirst,
   replay,
   type Command,
@@ -106,7 +107,8 @@ export class EditionStore {
     let state = initialState()
     edition.events.forEach((event, seq) => {
       const next = evolve(state, event)
-      lines.push({ seq, at: event.at, actor: edition.actors[seq] ?? null, type: event.type, ...describeEvent(state, next, event) })
+      // Les votes du public ne vont pas au journal : il y en a des centaines.
+      if (!isBallot(event)) lines.push({ seq, at: event.at, actor: edition.actors[seq] ?? null, type: event.type, ...describeEvent(state, next, event) })
       state = next
     })
     return lines

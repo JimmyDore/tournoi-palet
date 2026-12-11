@@ -214,6 +214,6 @@ Elles viennent de `docs/grilling.md`. Ses réponses règlent des paramètres dé
 8. **Lots** : liste des tranches de places et de leurs lots pour cette édition. *(Jean les saisit lui-même dans Réglages > Lots.)*
 9. **Sponsors** à afficher sur la télé et sur la page publique ? *(Pas fait.)*
 10. **Caution de 2 €** : c'est pour quoi, et faut-il suivre qui l'a récupérée ? *(Pas fait.)*
-11. **Concours de déguisements** : vote du public sur téléphone, ou l'organisateur saisit les gagnants ? *(Pas fait.)*
+11. **Concours de déguisements** : vote du public sur téléphone, ou l'organisateur saisit les gagnants ? *(Fait : vote public, ticket 20. Déguisements saisis dans Pointage, vote piloté dans l'onglet Déguisements.)*
 
 À ajouter pour Jean, issu de la nuit : **une équipe forfait en poule doit-elle aller en tableau ?** Aujourd'hui, elle n'y va pas et finit dernière.
