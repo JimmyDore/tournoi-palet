@@ -1,7 +1,7 @@
 # Stack tournoi-palet.jimmydore.fr — un seul service Node.
-# Pas de ports publiés : le trafic arrive via le Caddy partagé (stack ravetycoon)
+# Pas de ports publiés : le trafic arrive via le Caddy partagé (réseau externe `edge`)
 # qui fait le TLS et reverse-proxy vers tournoi-palet-web:8787 sur le réseau
-# Docker `ravetycoon_default`. Caddy gère seul l'upgrade WebSocket de /ws.
+# Docker `edge`. Caddy gère seul l'upgrade WebSocket de /ws.
 #
 # ATTENTION : le service est préfixé `tournoi-palet-` à dessein. Le réseau est
 # partagé avec la stack ravetycoon, qui expose déjà les alias DNS `web` et `api` ;
@@ -28,8 +28,8 @@ services:
     volumes:
       - /root/tournoi-palet-data:/data
     networks:
-      - ravetycoon_default
+      - edge
 
 networks:
-  ravetycoon_default:
+  edge:
     external: true
