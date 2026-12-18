@@ -11,11 +11,13 @@ Chaque push sur `main` lance `.github/workflows/deploy.yml` :
 2. **deploy** (si les tests passent) :
    - vérifie que `ADMIN_PASSWORD` est présent et ne contient ni antislash ni
      retour à la ligne ;
-   - se connecte en SSH à `root@77.42.23.215` avec la clé `DEPLOY_SSH_KEY` ;
-   - clone le dépôt public en HTTPS dans `/root/tournoi-palet` (ou `git fetch` +
-     `git checkout -B main origin/main` s'il existe déjà) ;
-   - écrit `/root/tournoi-palet/.env` (mode 600, les secrets de l'app) en l'envoyant
-     par stdin SSH ;
+   - rejoint le réseau Tailscale (nœud éphémère `tag:ci`) et envoie le SHA et les
+     secrets à `deploy@100.102.104.76`. La clé `DEPLOY_SSH_KEY` ne permet qu'une
+     commande, `deploy-project tournoi-palet` (`edge/deploy-project` dans vps-infra), qui fait
+     la suite sur le serveur ;
+   - met à jour le clone `/root/tournoi-palet` (dépôt public, HTTPS) sur ce SHA, après avoir
+     vérifié qu'il est sur `main` ;
+   - écrit `/root/tournoi-palet/.env` (mode 600, les secrets de l'app), reçu par stdin ;
    - crée `/root/tournoi-palet-data` (uid 1000, mode 700) ;
    - `docker compose up -d --build --remove-orphans` puis `docker image prune -f` ;
    - attend que les conteneurs soient sains, vus depuis le serveur ;
@@ -25,8 +27,9 @@ Chaque push sur `main` lance `.github/workflows/deploy.yml` :
    réponde 200 en GET et en HEAD.
 
 Le conteneur `tournoi-palet-web` écoute sur le port 8787 sans le publier. Il
-rejoint le réseau Docker externe `ravetycoon_default`, où le Caddy partagé le
-trouve par son nom. Les autres variables sont dans `docker-compose.yml`.
+rejoint le réseau Docker externe
+`edge`, où le Caddy public (stack edge de vps-infra) le trouve par son nom. La
+route est dans `deploy/site.caddy`. Les autres variables sont dans `docker-compose.yml`.
 
 `/health` (GET et HEAD) lance une requête SQLite et ouvre un vrai WebSocket
 vers `/ws` du serveur lui-même. Il répond `200 {"status":"ok","database":"ok","websocket":"ok"}`,
@@ -39,8 +42,9 @@ Pour redéployer sans nouveau commit : onglet Actions, « Deploy to Hetzner »,
 
 | Secret | Rôle |
 |---|---|
-| `DEPLOY_SSH_KEY` | clé privée SSH dédiée (`~/.ssh/deploy_tournoi-palet`, commentaire `github-actions-tournoi-palet`) ; sa clé publique est dans `/root/.ssh/authorized_keys` sur le serveur |
-| `DEPLOY_KNOWN_HOSTS` | sortie de `ssh-keyscan -t ed25519,rsa,ecdsa 77.42.23.215` |
+| `DEPLOY_SSH_KEY` | clé SSH de CI, à commande imposée (`deploy-project tournoi-palet`) ; sa clé publique est dans `/home/deploy/.ssh/authorized_keys` sur le serveur |
+| `DEPLOY_KNOWN_HOSTS` | clé d'hôte du serveur à son adresse Tailscale, `100.102.104.76` |
+| `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` | client OAuth Tailscale `tag:ci`, pour que le runner rejoigne le réseau |
 | `ADMIN_PASSWORD` | secret de l'app (ni antislash ni retour à la ligne) |
 | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | accès au bucket Cloudflare R2 `hetzner-backups` (les mêmes que les autres projets) |
 | `SLACK_WEBHOOK_URL` | alerte Slack si une sauvegarde échoue (facultatif) |
