@@ -1,0 +1,8 @@
+# Route publique de tournoi-palet. Installée par le déploiement (vps-infra
+# edge/deploy-project → edge-route) dans le Caddy public (stack edge), sous le
+# nom tournoi-palet.caddy, après `caddy validate`, puis Caddy est rechargé à chaud.
+# Domaines autorisés : DOMAINS de /etc/deploy-projects/tournoi-palet.conf.
+# tournoi-palet — service tournoi-palet-web sur le port interne 8787.
+tournoi-palet.jimmydore.fr {
+	reverse_proxy tournoi-palet-web:8787
+}

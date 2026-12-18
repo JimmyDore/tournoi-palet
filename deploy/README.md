@@ -53,11 +53,10 @@ désactivées.
 - **DNS** : enregistrement A `tournoi-palet.jimmydore.fr → 77.42.23.215` chez IONOS.
 - **Reverse proxy / TLS** : la route
   `tournoi-palet.jimmydore.fr { reverse_proxy tournoi-palet-web:8787 }` est dans
-  `deploy/Caddyfile` du dépôt **RaveTycoon**. On la modifie là-bas (commit +
-  push, le déploiement de RaveTycoon recrée Caddy), jamais à la main sur le
-  serveur : un Caddyfile cassé coupe tous les sites du VPS. Valider avant de
-  pousser :
-  `docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile`.
+  `deploy/site.caddy`. Le déploiement l'installe dans le Caddy public (stack
+  edge de vps-infra) après `caddy validate`, puis recharge Caddy à chaud ; une
+  route refusée fait échouer le déploiement sans toucher aux autres sites.
+  Jamais à la main sur le serveur : le prochain déploiement l'écraserait.
 - **Sur le serveur** : `/root/tournoi-palet/.env`, `/root/tournoi-palet-data/`,
   `/root/.tournoi-palet-backup.env`, `/etc/cron.d/tournoi-palet-backup`,
   `/var/log/tournoi-palet-backup.log`.
